@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Std. 5 Subject Performance & Attendance Analytics</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation / Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                    5th
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-900 tracking-tight">Std. 5 Subject Performance Dashboard</h1>
+                    <p class="text-xs text-slate-500">Interactive bar graph analytics across English, Maths, Science, SS, Hindi & Marathi</p>
+                </div>
+            </div>
+            
+            <!-- Quick Actions: Download PNG & Export CSV -->
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+                <button onclick="downloadChartPNG()" class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    Save Chart PNG
+                </button>
+                <button onclick="exportCSV()" class="px-3 py-1.5 text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    Export CSV
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+
+        <!-- KPI Summary Row -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- KPI 1: Highest 75+ Scorers -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Highest 75+ Scorers</span>
+                    <span class="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                    </span>
+                </div>
+                <div class="mt-3">
+                    <div class="text-2xl font-bold text-slate-900">Hindi (34.72%)</div>
+                    <p class="text-xs text-slate-500 mt-1"><span class="font-semibold text-emerald-600">25 of 72</span> present students scored 75 & above</p>
+                </div>
+            </div>
+
+            <!-- KPI 2: Best Pass Rate (>35) -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Best Pass Rate (&gt;35)</span>
+                    <span class="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </span>
+                </div>
+                <div class="mt-3">
+                    <div class="text-2xl font-bold text-slate-900">SS (93.75%)</div>
+                    <p class="text-xs text-slate-500 mt-1"><span class="font-semibold text-indigo-600">60 of 64</span> students scored above 35 marks</p>
+                </div>
+            </div>
+
+            <!-- KPI 3: Highest Need for Support (0-35) -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Needs Support (0–35)</span>
+                    <span class="p-2 bg-rose-50 text-rose-600 rounded-lg">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    </span>
+                </div>
+                <div class="mt-3">
+                    <div class="text-2xl font-bold text-slate-900">Science (42.42%)</div>
+                    <p class="text-xs text-slate-500 mt-1"><span class="font-semibold text-rose-600">28 students</span> in 0–35 (0 scored 60+)</p>
+                </div>
+            </div>
+
+            <!-- KPI 4: Overall Attendance -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Overall Attendance</span>
+                    <span class="p-2 bg-amber-50 text-amber-600 rounded-lg">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    </span>
+                </div>
+                <div class="mt-3">
+                    <div class="text-2xl font-bold text-slate-900">98.76%</div>
+                    <p class="text-xs text-slate-500 mt-1"><span class="font-semibold text-emerald-600">397 Present</span> / 402 Total exam entries</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Subject Filter Pills Bar -->
+        <section id="subject-filter-bar" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 mr-1">Filter Subjects:</span>
+                <div id="subject-pills" class="flex flex-wrap gap-2">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+                <button onclick="selectAllSubjects()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-2.5 py-1 rounded-lg hover:bg-indigo-50 transition-colors">
+                    Select All
+                </button>
+            </div>
+        </section>
+
+        <!-- Main Interactive Chart Card -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <!-- Chart Controls Toolbar -->
+            <div class="p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-slate-50/50">
+                
+                <!-- View Switcher Tabs -->
+                <div class="flex flex-wrap gap-1.5 bg-slate-200/70 p-1 rounded-xl w-fit">
+                    <button id="tab-comparison" onclick="setViewMode('comparison')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm">
+                        Subject Marks Comparison
+                    </button>
+                    <button id="tab-deepdive" onclick="setViewMode('deepdive')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        Single Subject Deep-Dive
+                    </button>
+                    <button id="tab-attendance" onclick="setViewMode('attendance')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        Attendance Overview
+                    </button>
+                </div>
+
+                <!-- Right Controls: Metric Toggle & Chart Style Toggle -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <!-- Single Subject Dropdown (Visible only in Deep-Dive mode) -->
+                    <div id="deepdive-selector-container" class="hidden flex items-center gap-2">
+                        <label for="deepdive-subject" class="text-xs font-semibold text-slate-600">Subject:</label>
+                        <select id="deepdive-subject" onchange="updateChart()" class="text-xs font-semibold bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <!-- Populated via JS -->
+                        </select>
+                    </div>
+
+                    <!-- Metric Toggle (Count vs Percentage) -->
+                    <div id="metric-toggle-container" class="flex items-center bg-slate-200/70 p-1 rounded-xl">
+                        <button id="metric-count" onclick="setMetric('count')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm">
+                            Number of Students
+                        </button>
+                        <button id="metric-percent" onclick="setMetric('percent')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+                            Percentage (%)
+                        </button>
+                    </div>
+
+                    <!-- Layout Toggle (Grouped vs Stacked) -->
+                    <div id="stack-toggle-container" class="flex items-center bg-slate-200/70 p-1 rounded-xl">
+                        <button id="layout-grouped" onclick="setStacked(false)" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm">
+                            Grouped Bar Chart
+                        </button>
+                        <button id="layout-stacked" onclick="setStacked(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+                            Stacked Bar Chart
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Marks Range Filter Pills -->
+            <div id="range-filters" class="px-5 pt-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-medium text-slate-500 mr-1">Marks Ranges:</span>
+                    <button onclick="toggleRange(0)" id="pill-0" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200 transition-opacity">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> 0–35
+                    </button>
+                    <button onclick="toggleRange(1)" id="pill-1" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200 transition-opacity">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> 35–60
+                    </button>
+                    <button onclick="toggleRange(2)" id="pill-2" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-800 border border-orange-200 transition-opacity">
+                        <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> 60–75
+                    </button>
+                    <button onclick="toggleRange(3)" id="pill-3" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200 transition-opacity">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 75 & above
+                    </button>
+                </div>
+                <p id="chart-subtitle" class="text-xs text-slate-400">Hover over any bar for exact student counts, percentages & attendance</p>
+            </div>
+
+            <!-- Deep-Dive Insight Banner (Shown when Maths or another subject is inspected) -->
+            <div id="deepdive-banner" class="hidden mx-5 mt-4 p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-100 text-xs text-indigo-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div id="deepdive-banner-text"></div>
+            </div>
+
+            <!-- Responsive Canvas Wrapper -->
+            <div class="p-4 sm:p-6">
+                <div class="relative w-full h-[350px] sm:h-[430px]">
+                    <canvas id="mainChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Synchronized Data Table -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Std. 5 Subject-Wise Marks & Attendance Table</h2>
+                    <p class="text-xs text-slate-500">Synchronized with your selected subject filters above</p>
+                </div>
+                <span class="text-xs font-medium text-slate-400" id="table-count-label">Showing all 6 subjects</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            <th class="py-3 px-4">Subject (Std. 5)</th>
+                            <th class="py-3 px-3 text-center">Total</th>
+                            <th class="py-3 px-3 text-center">Present</th>
+                            <th class="py-3 px-3 text-center">Absent</th>
+                            <th class="py-3 px-4 bg-rose-50/60 text-rose-700">0–35 Marks</th>
+                            <th class="py-3 px-4 bg-amber-50/60 text-amber-700">35–60 Marks</th>
+                            <th class="py-3 px-4 bg-orange-50/60 text-orange-700">60–75 Marks</th>
+                            <th class="py-3 px-4 bg-emerald-50/60 text-emerald-700">75 & above</th>
+                        </tr>
+                    </thead>
+                    <tbody id="data-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                        <!-- Populated via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none z-50">
+        Action completed
+    </div>
+
+    <script>
+        // Exact dataset for the 6 Std. 5 subjects from image_f8d10d.png & image_f8bdc9.png
+        const subjectsData = [
+            {
+                id: 'english',
+                name: 'English',
+                fullName: 'English',
+                total: 66,
+                present: 66,
+                absent: 0,
+                mba: {
+                    counts: [7, 40, 16, 3],
+                    percents: [10.61, 60.61, 24.24, 4.55]
+                }
+            },
+            {
+                id: 'maths',
+                name: 'Maths',
+                fullName: 'Mathematics (Maths)',
+                total: 66,
+                present: 64,
+                absent: 2,
+                mba: {
+                    counts: [25, 35, 3, 1],
+                    percents: [39.06, 54.69, 4.69, 1.56]
+                },
+                // Bonus breakdown from image_f8bdc9.png for Maths column
+                subjective: {
+                    counts: [11, 31, 18, 4],
+                    percents: [17.19, 48.44, 28.13, 6.25]
+                },
+                mcq: {
+                    counts: [51, 11, 1, 1],
+                    percents: [79.69, 17.19, 1.56, 1.56]
+                }
+            },
+            {
+                id: 'science',
+                name: 'Science',
+                fullName: 'Science',
+                total: 66,
+                present: 66,
+                absent: 0,
+                mba: {
+                    counts: [28, 38, 0, 0],
+                    percents: [42.42, 57.58, 0.00, 0.00]
+                }
+            },
+            {
+                id: 'ss',
+                name: 'SS',
+                fullName: 'Social Studies (SS)',
+                total: 64,
+                present: 64,
+                absent: 0,
+                mba: {
+                    counts: [4, 35, 23, 2],
+                    percents: [6.25, 54.69, 35.94, 3.13]
+                }
+            },
+            {
+                id: 'hindi',
+                name: 'Hindi',
+                fullName: 'Hindi',
+                total: 74,
+                present: 72,
+                absent: 2,
+                mba: {
+                    counts: [5, 16, 26, 25],
+                    percents: [6.94, 22.22, 36.11, 34.72]
+                }
+            },
+            {
+                id: 'marathi',
+                name: 'Marathi',
+                fullName: 'Marathi',
+                total: 66,
+                present: 65,
+                absent: 1,
+                mba: {
+                    counts: [11, 29, 14, 11],
+                    percents: [16.92, 44.62, 21.54, 16.92]
+                }
+            }
+        ];
+
+        // Interactive State
+        let viewMode = 'comparison'; // 'comparison' | 'deepdive' | 'attendance'
+        let metric = 'count';        // 'count' | 'percent'
+        let isStacked = false;
+        let visibleRanges = [true, true, true, true];
+        let selectedSubjects = [true, true, true, true, true, true];
+        let chartInstance = null;
+
+        // Distinct color palette matching the marks ranges
+        const rangeColors = [
+            { bg: 'rgba(244, 63, 94, 0.85)', border: 'rgb(225, 29, 72)', label: '0–35' },       // Rose/Red
+            { bg: 'rgba(251, 191, 36, 0.88)', border: 'rgb(217, 119, 6)', label: '35–60' },     // Amber/Yellow
+            { bg: 'rgba(249, 115, 22, 0.85)', border: 'rgb(234, 88, 12)', label: '60–75' },     // Warm Orange
+            { bg: 'rgba(16, 185, 129, 0.85)', border: 'rgb(5, 150, 105)', label: '75 & above' } // Emerald/Green
+        ];
+
+        // Initialize Dashboard
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSubjectPills();
+            populateDeepDiveSelect();
+            renderTable();
+            updateChart();
+        });
+
+        // Render Subject Filter Checkboxes/Pills
+        function renderSubjectPills() {
+            const container = document.getElementById('subject-pills');
+            container.innerHTML = subjectsData.map((sub, idx) => {
+                const active = selectedSubjects[idx];
+                return `
+                    <button 
+                        onclick="toggleSubject(${idx})"
+                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+                            active 
+                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' 
+                            : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'
+                        }"
+                    >
+                        <span class="w-3.5 h-3.5 rounded flex items-center justify-center text-[10px] ${
+                            active ? 'bg-white text-indigo-600' : 'bg-slate-200 text-transparent'
+                        }">✓</span>
+                        ${sub.name}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleSubject(index) {
+            const activeCount = selectedSubjects.filter(Boolean).length;
+            if (selectedSubjects[index] && activeCount === 1) {
+                showToast("At least one subject must remain selected");
+                return;
+            }
+            selectedSubjects[index] = !selectedSubjects[index];
+            renderSubjectPills();
+            renderTable();
+            updateChart();
+        }
+
+        function selectAllSubjects() {
+            selectedSubjects = [true, true, true, true, true, true];
+            renderSubjectPills();
+            renderTable();
+            updateChart();
+            showToast("All 6 subjects selected");
+        }
+
+        function populateDeepDiveSelect() {
+            const select = document.getElementById('deepdive-subject');
+            select.innerHTML = subjectsData.map((sub, idx) => 
+                `<option value="${idx}" ${idx === 1 ? 'selected' : ''}>${sub.fullName}</option>`
+            ).join('');
+        }
+
+        // Switch View Mode
+        function setViewMode(mode) {
+            viewMode = mode;
+
+            ['comparison', 'deepdive', 'attendance'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === mode) {
+                    btn.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm";
+                } else {
+                    btn.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900";
+                }
+            });
+
+            const subjectFilterBar = document.getElementById('subject-filter-bar');
+            const deepdiveSelector = document.getElementById('deepdive-selector-container');
+            const deepdiveBanner = document.getElementById('deepdive-banner');
+            const metricContainer = document.getElementById('metric-toggle-container');
+            const stackContainer = document.getElementById('stack-toggle-container');
+            const rangeFilters = document.getElementById('range-filters');
+
+            if (mode === 'comparison') {
+                subjectFilterBar.classList.remove('hidden');
+                deepdiveSelector.classList.add('hidden');
+                deepdiveBanner.classList.add('hidden');
+                metricContainer.classList.remove('opacity-40', 'pointer-events-none');
+                stackContainer.classList.remove('opacity-40', 'pointer-events-none');
+                rangeFilters.classList.remove('hidden');
+            } else if (mode === 'deepdive') {
+                subjectFilterBar.classList.add('hidden');
+                deepdiveSelector.classList.remove('hidden');
+                deepdiveBanner.classList.remove('hidden');
+                metricContainer.classList.remove('opacity-40', 'pointer-events-none');
+                stackContainer.classList.remove('opacity-40', 'pointer-events-none');
+                rangeFilters.classList.remove('hidden');
+            } else if (mode === 'attendance') {
+                subjectFilterBar.classList.remove('hidden');
+                deepdiveSelector.classList.add('hidden');
+                deepdiveBanner.classList.add('hidden');
+                metricContainer.classList.add('opacity-40', 'pointer-events-none');
+                stackContainer.classList.add('opacity-40', 'pointer-events-none');
+                rangeFilters.classList.add('hidden');
+            }
+
+            updateChart();
+        }
+
+        // Toggle Student Count vs Percentage (%)
+        function setMetric(newMetric) {
+            metric = newMetric;
+            const countBtn = document.getElementById('metric-count');
+            const percentBtn = document.getElementById('metric-percent');
+
+            if (metric === 'count') {
+                countBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm";
+                percentBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900";
+            } else {
+                percentBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm";
+                countBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900";
+            }
+            updateChart();
+        }
+
+        // Toggle Grouped vs Stacked Bar Chart
+        function setStacked(stacked) {
+            isStacked = stacked;
+            const groupedBtn = document.getElementById('layout-grouped');
+            const stackedBtn = document.getElementById('layout-stacked');
+
+            if (!isStacked) {
+                groupedBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm";
+                stackedBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900";
+            } else {
+                stackedBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm";
+                groupedBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900";
+            }
+            updateChart();
+        }
+
+        // Toggle Marks Range Filter Pills
+        function toggleRange(rangeIndex) {
+            const activeCount = visibleRanges.filter(Boolean).length;
+            if (visibleRanges[rangeIndex] && activeCount === 1) {
+                showToast("At least one marks range must remain visible");
+                return;
+            }
+            visibleRanges[rangeIndex] = !visibleRanges[rangeIndex];
+            const pill = document.getElementById(`pill-${rangeIndex}`);
+            pill.classList.toggle('opacity-40', !visibleRanges[rangeIndex]);
+            updateChart();
+        }
+
+        // Render Chart.js Bar Graph
+        function updateChart() {
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            const filteredSubjects = subjectsData.filter((_, idx) => selectedSubjects[idx]);
+            let labels = [];
+            let datasets = [];
+            let yAxisTitle = metric === 'count' ? 'Number of Students' : 'Percentage of Present Students (%)';
+            let maxY = undefined;
+
+            if (viewMode === 'comparison') {
+                labels = filteredSubjects.map(s => s.name);
+                rangeColors.forEach((rc, rIdx) => {
+                    if (!visibleRanges[rIdx]) return;
+                    datasets.push({
+                        label: `Marks ${rc.label}`,
+                        data: filteredSubjects.map(s => metric === 'count' ? s.mba.counts[rIdx] : s.mba.percents[rIdx]),
+                        backgroundColor: rc.bg,
+                        borderColor: rc.border,
+                        borderWidth: 1.5,
+                        borderRadius: isStacked ? 2 : 6,
+                        rawCounts: filteredSubjects.map(s => s.mba.counts[rIdx]),
+                        rawPercents: filteredSubjects.map(s => s.mba.percents[rIdx]),
+                        presentTotals: filteredSubjects.map(s => s.present)
+                    });
+                });
+                if (metric === 'percent' && isStacked) maxY = 100;
+
+            } else if (viewMode === 'deepdive') {
+                const subIdx = Number(document.getElementById('deepdive-subject').value);
+                const sub = subjectsData[subIdx];
+                const bannerText = document.getElementById('deepdive-banner-text');
+
+                if (sub.id === 'maths') {
+                    // Show MBA Total vs Subjective vs MCQ breakdown for Maths
+                    bannerText.innerHTML = `<strong>Mathematics Deep-Dive:</strong> Comparing MBA Total Scores alongside Subjective and MCQ component distributions (${sub.present} Present / ${sub.total} Total). Notice how 79.69% scored 0–35 in MCQ, whereas 28.13% reached 60–75 in Subjective.`;
+                    labels = ['Maths — MBA Total', 'Maths — Subjective Total', 'Maths — MCQ Total'];
+                    const categories = [sub.mba, sub.subjective, sub.mcq];
+
+                    rangeColors.forEach((rc, rIdx) => {
+                        if (!visibleRanges[rIdx]) return;
+                        datasets.push({
+                            label: `Marks ${rc.label}`,
+                            data: categories.map(cat => metric === 'count' ? cat.counts[rIdx] : cat.percents[rIdx]),
+                            backgroundColor: rc.bg,
+                            borderColor: rc.border,
+                            borderWidth: 1.5,
+                            borderRadius: isStacked ? 2 : 6,
+                            rawCounts: categories.map(cat => cat.counts[rIdx]),
+                            rawPercents: categories.map(cat => cat.percents[rIdx]),
+                            presentTotals: [sub.present, sub.present, sub.present]
+                        });
+                    });
+                    if (metric === 'percent' && isStacked) maxY = 100;
+                } else {
+                    // Single subject marks bracket distribution
+                    const passCount = sub.present - sub.mba.counts[0];
+                    const passPct = ((passCount / sub.present) * 100).toFixed(2);
+                    bannerText.innerHTML = `<strong>${sub.fullName} Summary:</strong> ${sub.present} Present out of ${sub.total} Total (${sub.absent} Absent) • Overall Pass Rate (&gt;35 marks): <strong>${passPct}%</strong> (${passCount} students).`;
+                    
+                    labels = rangeColors.filter((_, i) => visibleRanges[i]).map(rc => `Marks ${rc.label}`);
+                    const activeIndices = [0, 1, 2, 3].filter(i => visibleRanges[i]);
+
+                    datasets.push({
+                        label: `${sub.name} (${metric === 'count' ? 'Student Count' : 'Score %'})`,
+                        data: activeIndices.map(i => metric === 'count' ? sub.mba.counts[i] : sub.mba.percents[i]),
+                        backgroundColor: activeIndices.map(i => rangeColors[i].bg),
+                        borderColor: activeIndices.map(i => rangeColors[i].border),
+                        borderWidth: 1.5,
+                        borderRadius: 8,
+                        rawCounts: activeIndices.map(i => sub.mba.counts[i]),
+                        rawPercents: activeIndices.map(i => sub.mba.percents[i]),
+                        presentTotals: activeIndices.map(() => sub.present)
+                    });
+                }
+
+            } else if (viewMode === 'attendance') {
+                labels = filteredSubjects.map(s => s.name);
+                yAxisTitle = 'Number of Students';
+                datasets = [
+                    {
+                        label: 'Total Students',
+                        data: filteredSubjects.map(s => s.total),
+                        backgroundColor: 'rgba(99, 102, 241, 0.85)',
+                        borderColor: 'rgb(79, 70, 229)',
+                        borderWidth: 1.5,
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'Present',
+                        data: filteredSubjects.map(s => s.present),
+                        backgroundColor: 'rgba(16, 185, 129, 0.85)',
+                        borderColor: 'rgb(5, 150, 105)',
+                        borderWidth: 1.5,
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'Absent',
+                        data: filteredSubjects.map(s => s.absent),
+                        backgroundColor: 'rgba(244, 63, 94, 0.85)',
+                        borderColor: 'rgb(225, 29, 72)',
+                        borderWidth: 1.5,
+                        borderRadius: 6
+                    }
+                ];
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: { labels, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            display: !(viewMode === 'deepdive' && Number(document.getElementById('deepdive-subject').value) !== 1),
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                pointStyle: 'rectRounded',
+                                padding: 16,
+                                font: { family: 'Inter', size: 12, weight: '600' }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleFont: { family: 'Inter', size: 13, weight: '700' },
+                            bodyFont: { family: 'Inter', size: 12 },
+                            padding: 12,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: function(context) {
+                                    const ds = context.dataset;
+                                    const idx = context.dataIndex;
+                                    if (viewMode === 'attendance') {
+                                        return ` ${ds.label}: ${context.parsed.y} students`;
+                                    }
+                                    const count = ds.rawCounts[idx];
+                                    const pct = ds.rawPercents[idx].toFixed(2);
+                                    const pres = ds.presentTotals[idx];
+                                    return ` ${ds.label}: ${count} students (${pct}% of ${pres} present)`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            stacked: viewMode !== 'attendance' && isStacked,
+                            grid: { display: false },
+                            ticks: {
+                                font: { family: 'Inter', size: 12, weight: '600' },
+                                color: '#334155'
+                            }
+                        },
+                        y: {
+                            stacked: viewMode !== 'attendance' && isStacked,
+                            beginAtZero: true,
+                            max: maxY,
+                            title: {
+                                display: true,
+                                text: yAxisTitle,
+                                font: { family: 'Inter', size: 12, weight: '600' },
+                                color: '#64748b'
+                            },
+                            grid: {
+                                color: '#f1f5f9'
+                            },
+                            ticks: {
+                                font: { family: 'Inter', size: 11 },
+                                color: '#64748b',
+                                callback: function(value) {
+                                    return (viewMode !== 'attendance' && metric === 'percent') ? value + '%' : value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Synchronized Data Table
+        function renderTable() {
+            const tbody = document.getElementById('data-table-body');
+            const filtered = subjectsData.filter((_, idx) => selectedSubjects[idx]);
+            document.getElementById('table-count-label').textContent = 
+                filtered.length === 6 ? 'Showing all 6 subjects' : `Showing ${filtered.length} of 6 subjects`;
+
+            tbody.innerHTML = filtered.map(sub => `
+                <tr class="bg-white hover:bg-indigo-50/40 transition-colors">
+                    <td class="py-3.5 px-4">
+                        <div class="font-bold text-slate-900">${sub.name}</div>
+                        <div class="text-[11px] text-slate-400">${sub.fullName}</div>
+                    </td>
+                    <td class="py-3.5 px-3 text-center font-medium text-slate-700">${sub.total}</td>
+                    <td class="py-3.5 px-3 text-center font-semibold text-emerald-600">${sub.present}</td>
+                    <td class="py-3.5 px-3 text-center font-medium ${sub.absent > 0 ? 'text-rose-600' : 'text-slate-400'}">${sub.absent}</td>
+                    <td class="py-3.5 px-4 bg-rose-50/20">
+                        <span class="font-bold text-slate-800">${sub.mba.counts[0]}</span>
+                        <span class="text-xs text-rose-600 font-medium ml-1">(${sub.mba.percents[0].toFixed(2)}%)</span>
+                    </td>
+                    <td class="py-3.5 px-4 bg-amber-50/20">
+                        <span class="font-bold text-slate-800">${sub.mba.counts[1]}</span>
+                        <span class="text-xs text-amber-700 font-medium ml-1">(${sub.mba.percents[1].toFixed(2)}%)</span>
+                    </td>
+                    <td class="py-3.5 px-4 bg-orange-50/20">
+                        <span class="font-bold text-slate-800">${sub.mba.counts[2]}</span>
+                        <span class="text-xs text-orange-700 font-medium ml-1">(${sub.mba.percents[2].toFixed(2)}%)</span>
+                    </td>
+                    <td class="py-3.5 px-4 bg-emerald-50/20">
+                        <span class="font-bold text-slate-800">${sub.mba.counts[3]}</span>
+                        <span class="text-xs text-emerald-700 font-medium ml-1">(${sub.mba.percents[3].toFixed(2)}%)</span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Download Chart as PNG Image
+        function downloadChartPNG() {
+            const canvas = document.getElementById('mainChart');
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = canvas.width;
+            tempCanvas.height = canvas.height;
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCtx.fillStyle = '#ffffff';
+            tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+            tempCtx.drawImage(canvas, 0, 0);
+
+            const link = document.createElement('a');
+            link.download = `Std5_${viewMode}_Chart.png`;
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+            showToast("Chart saved as PNG");
+        }
+
+        // Export Data as CSV
+        function exportCSV() {
+            const headers = ["Subject", "Total", "Present", "Absent", "0-35 Count", "0-35 %", "35-60 Count", "35-60 %", "60-75 Count", "60-75 %", "75+ Count", "75+ %"];
+            const rows = [headers.join(",")];
+
+            subjectsData.forEach((sub, idx) => {
+                if (!selectedSubjects[idx]) return;
+                rows.push([
+                    sub.name, sub.total, sub.present, sub.absent,
+                    sub.mba.counts[0], sub.mba.percents[0],
+                    sub.mba.counts[1], sub.mba.percents[1],
+                    sub.mba.counts[2], sub.mba.percents[2],
+                    sub.mba.counts[3], sub.mba.percents[3]
+                ].join(","));
+            });
+
+            const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "Std5_Subjects_Performance.csv";
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Subject data exported to CSV");
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
